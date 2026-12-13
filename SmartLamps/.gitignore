@@ -1,0 +1,38 @@
+# OS
+.DS_Store
+Thumbs.db
+
+# SolidWorks temp/lock files
+~$*
+*.SLDLFP
+*.swp
+
+# KiCad
+*-backups/
+*.kicad_prl
+fp-info-cache
+_autosave-*
+*.bak
+
+# ESP-IDF / PlatformIO
+firmware/build/
+firmware/sdkconfig.old
+firmware/managed_components/
+firmware/.pio/
+firmware/dependencies.lock
+
+# App
+app/node_modules/
+app/build/
+app/dist/
+.env
+*.env.local
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+
+# Secrets (never commit Wi-Fi credentials, API keys, Matter dev certs)
+secrets.*
+credentials.*

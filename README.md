@@ -1,48 +1,76 @@
 # SmartLamps
 
-An open smart home lamp, designed and built end to end: 3D-printed enclosure, custom ESP32 PCB, and smart home integration with voice control.
+A simple smart lamp that joins your existing smart home. It speaks **Matter over Thread**, so it works with Apple Home, Google Home, Amazon Alexa and other Matter controllers without a custom app, cloud service or voice integration. Voice control comes for free from whichever ecosystem you already use.
 
-> Status: **early design** (requirements draft, no hardware yet)
+The project covers the whole product: a 3D-printed enclosure, a custom ESP32-based PCB, and the firmware that makes it a Matter light.
 
-## Goals
+**Status:** Concept / requirements phase. Nothing is built yet.
 
-- **Mechanical:** lamp designed in SolidWorks, 3D printed (FDM)
-- **Electrical:** custom PCB around an ESP32 module with Wi-Fi, Bluetooth LE and an 802.15.4 radio (Thread/Zigbee)
-- **Smart home:** controllable from a phone app and by voice, integrated via Matter (Thread/Wi-Fi) and/or Zigbee
+## What it does
 
-## Repository layout
+- Turns on and off, dims, and adjusts colour temperature from your smart home app.
+- Joins your home over Thread and is set up by scanning a Matter QR code.
+- Works with any Matter controller and Thread border router (for example HomePod mini, Apple TV 4K or Nest Hub).
+- Has a physical button for manual on/off and for pairing or factory reset.
 
-| Folder | Contents |
+## What it deliberately does not do
+
+- No custom phone app and no cloud account.
+- No built-in microphone or voice processing.
+- No separate Zigbee support. Matter over Thread is the target.
+
+## Subsystems
+
+| Folder | What lives there |
 |---|---|
-| `mechanical/` | SolidWorks source (`cad/`), STEP/STL exports (`exports/`), drawings |
-| `electrical/` | KiCad project (`pcb/`), BOM, Gerbers (`fabrication/`) |
-| `firmware/` | ESP32 firmware (ESP-IDF) |
-| `communications/` | Matter / Thread / Zigbee design notes and test logs |
-| `app/` | Companion app |
-| `voice/` | Voice assistant integration (Alexa / Google / Apple Home) |
-| `docs/` | Requirements, architecture decisions, test results |
+| [`mechanical/`](mechanical) | SolidWorks source, STEP/STL exports, drawings |
+| [`electrical/`](electrical) | KiCad PCB project, BOM, fabrication outputs |
+| [`firmware/`](firmware) | ESP32 firmware (ESP-IDF + ESP-Matter) |
+| [`communications/`](communications) | Thread/Matter design notes, commissioning and interoperability test logs |
+| [`docs/`](docs) | Requirements, architecture decisions, test plans |
 
-## Getting started
+## Repo layout
 
-```bash
-git clone git@github.com:krah0229/SmartLamps.git
-cd SmartLamps
-git lfs install      # SolidWorks files, STL/STEP and PDFs are stored in Git LFS
-git lfs pull
+```
+SmartLamps/
+├── mechanical/
+│   ├── cad/          # SolidWorks source (tracked with Git LFS)
+│   ├── exports/      # STEP + STL, one set per tagged release
+│   └── drawings/
+├── electrical/
+│   ├── pcb/          # KiCad project
+│   ├── bom/
+│   └── fabrication/  # Gerbers/drill files per release
+├── firmware/
+├── communications/
+└── docs/
+    ├── requirements.md
+    └── decisions/    # short architecture decision records
 ```
 
-## Conventions
+## Technology
 
-- Branches: `main` is stable; work on `mech/*`, `elec/*`, `fw/*`, `app/*`, `docs/*`.
-- Releases are tagged `vMAJOR.MINOR-<stage>` (e.g. `v0.1-proto`). A tag bundles the STL, Gerbers and firmware build that were tested together.
-- Commit small, with messages like `elec: add LED driver footprint`.
-- Never commit credentials. Use `.env` files (git-ignored).
+- **Chip:** ESP32-C6 (Thread, Wi-Fi 6 and BLE in one chip; BLE is used for Matter commissioning). See [decision 0001](docs/decisions/0001-soc-selection.md).
+- **Protocol:** Matter over Thread, exposed as a dimmable light with colour temperature control.
+- **Power:** low-voltage DC from a certified external adapter. See [decision 0002](docs/decisions/0002-power-supply.md).
 
-## Documentation
+## Working conventions
 
-- [Requirements](docs/requirements.md)
-- [Decisions](docs/decisions/)
+- **Branches:** `main` is always in a known-good state. Work on `feature/<short-name>` branches and merge when it works.
+- **Commits:** short imperative subject, e.g. `Add lamp base v1 CAD`.
+- **Releases:** tag coordinated milestones (`v0.1-proto`) so the STL, Gerbers and firmware that were tested together stay together.
+- **Binary CAD:** `.sldprt`, `.sldasm` and `.slddrw` files are stored with Git LFS. They cannot be merged, so only edit a given CAD file on one branch at a time.
+- **Secrets:** this repo is public. Never commit Wi-Fi credentials, Thread network keys or Matter setup codes. See `.gitignore`.
+
+## Development environment
+
+Everything is developed on a single Windows laptop:
+
+- SolidWorks (mechanical)
+- KiCad (electrical)
+- ESP-IDF for Windows with ESP-Matter (firmware)
+- Git + Git LFS
 
 ## Licence
 
-Not yet chosen. Until a licence is added, all rights are reserved by default even though the repo is public. See `docs/decisions/0002-licence.md`.
+Not yet chosen. Until a licence file is added, all rights are reserved by the author.
